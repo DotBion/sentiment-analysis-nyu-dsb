@@ -82,7 +82,10 @@ def cmd_train(args: argparse.Namespace) -> int:
         test_size=args.test_size,
         random_state=args.random_state,
         max_features=args.max_features,
+        mask_label_terms=args.mask_label_terms,
     )
+    if args.mask_label_terms:
+        log.info("masking emotion words in the post text, so the label cannot be read off it")
     log.info(
         "%d train / %d test rows, %d features (%d TF-IDF terms)",
         len(split.y_train),
@@ -167,6 +170,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     train.add_argument("--smote", action="store_true", help="oversample minority classes")
     train.add_argument("--tune", action="store_true", help="grid-search the SVM as well")
+    train.add_argument(
+        "--mask-label-terms",
+        action="store_true",
+        help="drop emotion words from the text to measure the label leakage (see docs/findings.md)",
+    )
     train.add_argument("--test-size", type=float, default=TEST_SIZE)
     train.add_argument("--max-features", type=int, default=TFIDF_MAX_FEATURES)
     train.add_argument("--random-state", type=int, default=RANDOM_STATE)
@@ -175,6 +183,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_all = subparsers.add_parser("all", help="clean, then eda, then train")
     run_all.add_argument("--smote", action="store_true")
     run_all.add_argument("--tune", action="store_true")
+    run_all.add_argument("--mask-label-terms", action="store_true")
     run_all.add_argument("--keep-unmapped", action="store_true")
     run_all.add_argument("--models", nargs="+", default=list(DEFAULT_MODELS), metavar="NAME")
     run_all.add_argument("--test-size", type=float, default=TEST_SIZE)

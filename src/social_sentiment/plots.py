@@ -29,7 +29,8 @@ sns.set_theme(style="whitegrid", context="notebook")
 def _save(fig: plt.Figure, figures_dir: Path, name: str) -> Path:
     figures_dir.mkdir(parents=True, exist_ok=True)
     path = figures_dir / name
-    fig.tight_layout()
+    if fig.get_layout_engine() is None:
+        fig.tight_layout()
     fig.savefig(path, dpi=FIGURE_DPI, bbox_inches="tight")
     plt.close(fig)
     return path
@@ -64,21 +65,31 @@ def plot_sentiment_distribution(df: pd.DataFrame, figures_dir: Path) -> Path:
 
 
 def plot_sentiment_by_hour(df: pd.DataFrame, figures_dir: Path) -> Path:
-    """Share of each sentiment class by hour of day."""
-    share = (
-        pd.crosstab(df["Hour"], df["Sentiment_grouped"], normalize="index")
-        .reindex(columns=list(SENTIMENT_CLASSES))
+    """Sentiment share by hour of day, above the post count that backs each bar.
+
+    Stacked bars rather than an area chart, and a volume panel underneath:
+    hours 00-06 hold seven posts between them, so their shares are single posts
+    and should not be read as a trend.
+    """
+    hours = range(24)
+    counts = (
+        pd.crosstab(df["Hour"], df["Sentiment_grouped"])
+        .reindex(index=hours, columns=list(SENTIMENT_CLASSES))
         .fillna(0)
     )
-    fig, ax = plt.subplots(figsize=(10, 5))
-    share.plot(kind="area", stacked=True, color=[PALETTE[c] for c in SENTIMENT_CLASSES], ax=ax)
-    ax.set(
-        title="Sentiment share by hour of day",
-        xlabel="Hour",
-        ylabel="Share of posts",
-        ylim=(0, 1),
+    share = counts.div(counts.sum(axis=1), axis=0)
+    colors = [PALETTE[name] for name in SENTIMENT_CLASSES]
+
+    fig, (top, bottom) = plt.subplots(
+        2, 1, figsize=(10, 6), sharex=True, height_ratios=[3, 1], layout="constrained"
     )
-    ax.legend(title="Sentiment", bbox_to_anchor=(1.02, 1), loc="upper left")
+    share.plot(kind="bar", stacked=True, color=colors, width=0.85, ax=top, legend=False)
+    top.set(title="Sentiment by hour of day", ylabel="Share of posts", ylim=(0, 1))
+    top.legend(title="Sentiment", bbox_to_anchor=(1.02, 1), loc="upper left")
+
+    counts.sum(axis=1).plot(kind="bar", color="#495057", width=0.85, ax=bottom)
+    bottom.set(xlabel="Hour", ylabel="Posts")
+    bottom.tick_params(axis="x", rotation=0)
     return _save(fig, figures_dir, "sentiment_by_hour.png")
 
 

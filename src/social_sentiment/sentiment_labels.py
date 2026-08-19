@@ -267,6 +267,12 @@ def _build_sentiment_map() -> dict[str, str]:
 
 SENTIMENT_MAP: dict[str, str] = _build_sentiment_map()
 
+#: Individual words used by any label, e.g. ``{"thrilling", "journey", ...}``.
+#: 57% of posts contain their own label verbatim and 72% carry it as a hashtag,
+#: so masking these terms is the only way to see how much signal the text holds
+#: on its own. See docs/findings.md.
+LABEL_TERMS: frozenset[str] = frozenset(word for label in SENTIMENT_MAP for word in label.split())
+
 _PUNCTUATION = re.compile(r"[^\w\s]")
 _DIGITS = re.compile(r"\d+")
 

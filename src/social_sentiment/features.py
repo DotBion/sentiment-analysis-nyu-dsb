@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 from sklearn.preprocessing import LabelEncoder
 
 from .config import (
@@ -17,6 +17,7 @@ from .config import (
     TEXT_COLUMN,
     TFIDF_MAX_FEATURES,
 )
+from .sentiment_labels import LABEL_TERMS
 
 
 @dataclass
@@ -51,17 +52,26 @@ def encode_target(labels: pd.Series) -> tuple[np.ndarray, list[str]]:
     return labels.map(lookup).to_numpy(dtype=int), class_names
 
 
+def text_stop_words(mask_label_terms: bool) -> str | list[str]:
+    """English stop words, optionally extended with every sentiment label term."""
+    if not mask_label_terms:
+        return "english"
+    return sorted(ENGLISH_STOP_WORDS | LABEL_TERMS)
+
+
 def build_features(
     df: pd.DataFrame,
     *,
     max_features: int = TFIDF_MAX_FEATURES,
+    mask_label_terms: bool = False,
     vectorizer: TfidfVectorizer | None = None,
     encoders: dict[str, LabelEncoder] | None = None,
 ) -> FeatureBundle:
     """Vectorize post text and stack the metadata columns beside it.
 
     Pass a fitted ``vectorizer``/``encoders`` to transform a held-out frame with
-    the training vocabulary instead of refitting.
+    the training vocabulary instead of refitting. Set ``mask_label_terms`` to
+    drop the emotion words that most posts repeat verbatim from their own label.
     """
     missing = [
         column
@@ -74,9 +84,10 @@ def build_features(
     frame = df[df[TARGET_COLUMN].notna()]
     text = frame[TEXT_COLUMN].fillna("").astype(str)
 
-    fitting = vectorizer is None
-    if fitting:
-        vectorizer = TfidfVectorizer(max_features=max_features, stop_words="english")
+    if vectorizer is None:
+        vectorizer = TfidfVectorizer(
+            max_features=max_features, stop_words=text_stop_words(mask_label_terms)
+        )
         text_matrix = vectorizer.fit_transform(text).toarray()
     else:
         text_matrix = vectorizer.transform(text).toarray()

@@ -4,8 +4,9 @@ import numpy as np
 import pytest
 
 from social_sentiment.config import SENTIMENT_CLASSES, TABULAR_FEATURES
-from social_sentiment.features import build_features, encode_target
+from social_sentiment.features import build_features, encode_target, text_stop_words
 from social_sentiment.models import make_split
+from social_sentiment.sentiment_labels import LABEL_TERMS
 
 
 def test_target_encoding_order_is_pinned(real_clean):
@@ -32,6 +33,19 @@ def test_feature_matrix_shape_and_names(real_clean):
 def test_features_are_non_negative_for_naive_bayes(real_clean):
     bundle = build_features(real_clean, max_features=50)
     assert bundle.X.min() >= 0
+
+
+def test_masking_removes_emotion_words_from_the_vocabulary(real_clean):
+    unmasked = build_features(real_clean, max_features=300)
+    masked = build_features(real_clean, max_features=300, mask_label_terms=True)
+
+    assert LABEL_TERMS & set(unmasked.vectorizer.get_feature_names_out())
+    assert not LABEL_TERMS & set(masked.vectorizer.get_feature_names_out())
+
+
+def test_stop_words_default_to_english_only():
+    assert text_stop_words(mask_label_terms=False) == "english"
+    assert "gratitude" in text_stop_words(mask_label_terms=True)
 
 
 def test_missing_columns_raise(real_clean):

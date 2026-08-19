@@ -45,6 +45,7 @@ def make_split(
     test_size: float = TEST_SIZE,
     random_state: int = RANDOM_STATE,
     max_features: int = TFIDF_MAX_FEATURES,
+    mask_label_terms: bool = False,
 ) -> Split:
     """Split rows first, then fit the vectorizer on the training rows only.
 
@@ -59,7 +60,9 @@ def make_split(
         stratify=frame[TARGET_COLUMN],
     )
 
-    train_bundle = build_features(train_df, max_features=max_features)
+    train_bundle = build_features(
+        train_df, max_features=max_features, mask_label_terms=mask_label_terms
+    )
     test_bundle = build_features(
         test_df,
         max_features=max_features,
