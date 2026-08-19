@@ -96,7 +96,7 @@ print(results[0].test_accuracy)   # 0.8310
 │   ├── evaluation.py         # metrics and report tables
 │   ├── plots.py              # every figure
 │   └── cli.py                # `social-sentiment`
-├── tests/                    # 47 tests, run by CI
+├── tests/                    # 48 tests, run by CI
 ├── notebooks/                # the original exploratory notebooks
 ├── data/raw/                 # the Kaggle export (committed)
 ├── docs/                     # dataset reference, findings, embedded figures

@@ -21,8 +21,8 @@ Kaggle URL that has since expired; point them at `../data/raw/` to run them
 locally.
 
 ```bash
-pip install -e "..[notebooks]"
-jupyter lab
+pip install -e ".[notebooks]"   # from the repository root
+jupyter lab notebooks
 ```
 
 ## What the package changed

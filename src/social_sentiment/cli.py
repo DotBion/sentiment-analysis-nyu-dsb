@@ -187,7 +187,13 @@ def build_parser() -> argparse.ArgumentParser:
     run_all.add_argument("--tune", action="store_true")
     run_all.add_argument("--mask-label-terms", action="store_true")
     run_all.add_argument("--keep-unmapped", action="store_true")
-    run_all.add_argument("--models", nargs="+", default=list(DEFAULT_MODELS), metavar="NAME")
+    run_all.add_argument(
+        "--models",
+        nargs="+",
+        default=list(DEFAULT_MODELS),
+        choices=list(DEFAULT_MODELS),
+        metavar="NAME",
+    )
     run_all.add_argument("--test-size", type=float, default=TEST_SIZE)
     run_all.add_argument("--max-features", type=int, default=TFIDF_MAX_FEATURES)
     run_all.add_argument("--random-state", type=int, default=RANDOM_STATE)
