@@ -1,7 +1,10 @@
 .DEFAULT_GOAL := help
 PYTHON ?= python3
 
-.PHONY: help install clean-data eda train all test lint format check reset
+.PHONY: help install clean-data eda train all docs-figures test lint format check reset
+
+DOC_FIGURES := sentiment_distribution.png sentiment_by_hour.png \
+               model_comparison.png feature_importance.png
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -21,6 +24,10 @@ train: ## Train every model and write reports/
 
 all: ## Run the whole pipeline: clean, eda, train
 	social-sentiment all
+
+docs-figures: ## Refresh the committed figures embedded in the docs
+	@for figure in $(DOC_FIGURES); do cp reports/figures/$$figure docs/images/$$figure; done
+	@echo "updated docs/images: $(DOC_FIGURES)"
 
 test: ## Run the test suite
 	$(PYTHON) -m pytest

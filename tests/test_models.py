@@ -30,8 +30,13 @@ def test_unknown_model_name_is_rejected():
         build_model("transformer")
 
 
+def test_majority_baseline_matches_the_largest_class(split):
+    largest = np.bincount(split.y_test, minlength=3).max() / len(split.y_test)
+    assert split.majority_baseline() == pytest.approx(largest)
+
+
 def test_models_beat_the_majority_class_baseline(split):
-    baseline = np.bincount(split.y_test, minlength=3).max() / len(split.y_test)
+    baseline = split.majority_baseline()
     _, results = train_models(split, FAST_MODELS)
     assert len(results) == len(FAST_MODELS)
     for result in results:

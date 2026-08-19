@@ -94,6 +94,8 @@ def cmd_train(args: argparse.Namespace) -> int:
         split.bundle.n_text_features,
     )
     log.info("training class balance: %s", split.class_distribution().to_dict())
+    baseline = split.majority_baseline()
+    log.info("majority-class baseline on the test rows: %.4f", baseline)
     if args.smote:
         log.info("balancing the training set with SMOTE")
 
@@ -115,7 +117,7 @@ def cmd_train(args: argparse.Namespace) -> int:
     for label, path in written.items():
         log.info("wrote %s report to %s", label, path.relative_to(paths.root))
 
-    plot_model_comparison(results, paths.figures)
+    plot_model_comparison(results, paths.figures, baseline=baseline)
     best_tree = fitted.get("random_forest") or fitted.get("xgboost")
     if best_tree is not None:
         importances = feature_importance_table(best_tree, split.feature_names, top_n=20)

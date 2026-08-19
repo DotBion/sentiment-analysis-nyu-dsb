@@ -1,7 +1,9 @@
 # Findings
 
 Numbers below come from `social-sentiment all` on the 707-row cleaned dataset
-with `--random-state 42`. Regenerate them with `make all`.
+with `--random-state 42`. Regenerate them with `make all`; the full set of
+figures lands in `reports/figures/`, and `make docs-figures` refreshes the few
+embedded here.
 
 ## 1. The dataset leaks its own label
 
@@ -21,7 +23,7 @@ spot the word. Masking every emotion term in the taxonomy from the text
 | --- | --- | --- |
 | Text as-is | 0.831 | 0.699 |
 | Emotion words masked | 0.711 | 0.498 |
-| Majority-class baseline | 0.590 | 0.247 |
+| Majority-class baseline | 0.592 | 0.248 |
 
 So of the 24 points the best model gains over the baseline, about half come from
 reading the label off the post. The masked run is the honest estimate of what
@@ -77,6 +79,9 @@ are emotion names, which is finding 1 again.
 
 ## 6. Geography and time are mostly sample-size artefacts
 
+![Sentiment by hour of day](images/sentiment_by_hour.png)
+
+
 Five countries (USA, UK, Canada, Australia, India) hold 591 of 707 posts; the
 remaining 27 countries average 4 posts each, so per-country sentiment rates for
 the tail are noise. The same applies to the hour-of-day charts: hours 00-06 hold
@@ -112,6 +117,8 @@ Reading it:
   validation would be the fix, and is the main gap left in the pipeline.
 
 ### Which features the models use
+
+![Top features by random forest importance](images/feature_importance.png)
 
 `reports/feature_importance.csv` and `reports/figures/feature_importance.png`
 rank the random forest's inputs. Two things stand out:

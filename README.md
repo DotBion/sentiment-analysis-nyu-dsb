@@ -21,11 +21,15 @@ pip install -e . && social-sentiment all
 The dataset repeats its own sentiment label inside 57% of the posts it labels,
 and puts it in the hashtags of 72% of them. Masking those emotion words drops
 the best model from **0.831 to 0.711** test accuracy, against a majority-class
-baseline of 0.590 — so roughly half of the apparent skill is the classifier
+baseline of 0.592 — so roughly half of the apparent skill is the classifier
 reading the answer off the post. A linear SVM on TF-IDF beats gradient boosting
 and a stacking ensemble, `neutral` (12% of posts) is the class every model gives
 up on, and likes and retweets correlate at 0.998, which makes them one variable
 rather than two.
+
+| ![Model comparison](docs/images/model_comparison.png) | ![Sentiment distribution](docs/images/sentiment_distribution.png) |
+| --- | --- |
+| A linear SVM on TF-IDF wins; the dashed line is the majority-class baseline. | 59% of posts are positive, and `neutral` is the class every model gives up on. |
 
 [**docs/findings.md**](docs/findings.md) has the full write-up, the model
 comparison table and what would actually improve the results.
@@ -95,7 +99,7 @@ print(results[0].test_accuracy)   # 0.8310
 ├── tests/                    # 47 tests, run by CI
 ├── notebooks/                # the original exploratory notebooks
 ├── data/raw/                 # the Kaggle export (committed)
-├── docs/                     # dataset reference and findings
+├── docs/                     # dataset reference, findings, embedded figures
 └── assets/                   # presentation media
 ```
 
@@ -133,6 +137,7 @@ make install    # editable install with dev + notebook extras
 make test       # pytest
 make lint       # ruff check + format --check
 make check      # both
+make docs-figures  # refresh the figures embedded in the docs
 make reset      # delete generated data and figures
 ```
 

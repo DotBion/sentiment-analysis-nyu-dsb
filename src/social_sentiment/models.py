@@ -38,6 +38,11 @@ class Split:
         counts.index = [self.class_names[index] for index in counts.index]
         return counts
 
+    def majority_baseline(self) -> float:
+        """Test accuracy of always predicting the most common training class."""
+        majority = np.bincount(self.y_train, minlength=len(self.class_names)).argmax()
+        return float((self.y_test == majority).mean())
+
 
 def make_split(
     df: pd.DataFrame,

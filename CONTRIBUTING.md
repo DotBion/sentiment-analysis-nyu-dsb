@@ -48,7 +48,9 @@ multinomial naive Bayes shares it.
 
 **Add a figure.** Write a `plot_*(df, figures_dir) -> Path` function in
 `plots.py` and add it to `EDA_PLOTS`. Save through `_save` so DPI and layout stay
-consistent.
+consistent. `reports/figures/` is git-ignored; the handful of figures embedded in
+the README and `docs/findings.md` live in `docs/images/` and are refreshed with
+`make docs-figures` after a full run.
 
 ## Conventions
 

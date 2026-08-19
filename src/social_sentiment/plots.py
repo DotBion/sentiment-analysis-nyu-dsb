@@ -201,8 +201,10 @@ def plot_engagement_correlation(df: pd.DataFrame, figures_dir: Path) -> Path:
     return _save(fig, figures_dir, "engagement_correlation.png")
 
 
-def plot_model_comparison(results: list[ModelResult], figures_dir: Path) -> Path:
-    """Test accuracy and macro F1 side by side for every trained model."""
+def plot_model_comparison(
+    results: list[ModelResult], figures_dir: Path, baseline: float | None = None
+) -> Path:
+    """Test accuracy and macro F1 side by side, against the majority-class baseline."""
     table = comparison_table(results).melt(
         id_vars="model",
         value_vars=["test_accuracy", "macro_f1"],
@@ -211,6 +213,15 @@ def plot_model_comparison(results: list[ModelResult], figures_dir: Path) -> Path
     )
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.barplot(data=table, x="Score", y="model", hue="Metric", ax=ax)
+    if baseline is not None:
+        ax.axvline(baseline, color="#212529", linestyle="--", linewidth=1.2)
+        ax.text(
+            baseline + 0.01,
+            ax.get_ylim()[1],
+            f"majority baseline {baseline:.2f}",
+            va="top",
+            fontsize=9,
+        )
     ax.set(title="Model comparison", xlabel="Score", ylabel="", xlim=(0, 1))
     return _save(fig, figures_dir, "model_comparison.png")
 
